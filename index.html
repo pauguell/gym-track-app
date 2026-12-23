@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Page structure in Catalan. -->
+<html lang="ca">
+  <head>
+    <!-- Support accented characters. -->
+    <meta charset="UTF-8">
+    <!-- Use the device screen width. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Load page styles. -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Browser-tab title. -->
+    <title>Gym Track App</title>
+  </head>
+  <body>
+    <!-- Main heading. -->
+    <h1>Gym Track App</h1>
+
+    <!-- One set per submission. Labels link to IDs; required fields cannot be empty. -->
+    <form>
+        <!-- Workout date picker. -->
+        <label for="workout-date">Data de l'entrenament</label>
+        <input type="date" id="workout-date" name="date" required>
+        <!-- Options pair a data value with a visible label. -->
+        <label for="exercise">Exercici</label>
+        <select id="exercise" name="exercise" required>
+            <option value="">Tria un exercici</option>
+            <option value="lat-raise">Elevacions Laterals</option>
+            <option value="bench-press">Press de banca</option>
+            <option value="deadlift">Pes mort</option>
+        </select>
+        <!-- Weight: zero or more, in 0.5 kg steps. -->
+        <label for="weight">Pes (kg)</label>
+        <input type="number" id="weight" name="weight" min="0" step="0.5" required>
+        <!-- Reps: whole numbers, at least one. -->
+        <label for="reps">Repeticions</label>
+        <input type="number" id="reps" name="reps" min="1" step="1" required>
+        <!-- Trigger form submission. -->
+        <button type="submit">Afegeix sèrie</button>
+        <button type="button" id="cancel-edit" hidden>Cancel·la l'edició</button>
+    </form>
+
+    <!-- Sets for the selected date. -->
+    <section>
+        <h2>Sèries del dia</h2>
+        <ul id="workout-list"></ul>
+    </section>
+
+    <!-- Load JavaScript after the page content. -->
+    <script src="app.js"></script>
+  </body>
+</html>

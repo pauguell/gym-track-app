@@ -1,0 +1,23 @@
+/* Centre the page, limit its width and add inner spacing. */
+body {
+  font-family: Arial, sans-serif;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Stack form elements with space between them. */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  
+}
+
+/* Match the page font and enlarge controls with padding. */
+input, select, button {
+  font: inherit;
+  padding: 12px;
+}
+
+
