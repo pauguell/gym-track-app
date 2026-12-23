@@ -1,51 +1,492 @@
 <!DOCTYPE html>
-<!-- Page structure in Catalan. -->
 <html lang="ca">
   <head>
-    <!-- Support accented characters. -->
     <meta charset="UTF-8">
-    <!-- Use the device screen width. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Load page styles. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#292e33">
     <link rel="stylesheet" href="styles.css">
-    <!-- Browser-tab title. -->
-    <title>Gym Track App</title>
+    <title>Gym Track</title>
   </head>
   <body>
-    <!-- Main heading. -->
-    <h1>Gym Track App</h1>
+    <header class="app-header">
+      <div class="shell app-header-content">
+        <a class="brand" href="#entrena">
+          <span class="brand-mark" aria-hidden="true"><i></i></span>
+          Gym Track
+        </a>
+        <button type="button" class="button button-text settings-trigger" id="open-settings"
+          aria-label="Configuració" title="Configuració" aria-haspopup="dialog">
+          <span aria-hidden="true">⚙︎</span>
+        </button>
+      </div>
+    </header>
 
-    <!-- One set per submission. Labels link to IDs; required fields cannot be empty. -->
-    <form>
-        <!-- Workout date picker. -->
-        <label for="workout-date">Data de l'entrenament</label>
-        <input type="date" id="workout-date" name="date" required>
-        <!-- Options pair a data value with a visible label. -->
-        <label for="exercise">Exercici</label>
-        <select id="exercise" name="exercise" required>
+    <main class="shell">
+      <section data-view="entrena" aria-labelledby="workout-heading">
+        <div class="page-heading">
+          <div>
+            <p id="day-label" class="day-label"></p>
+            <h1 id="workout-heading" tabindex="-1">Entrenament</h1>
+          </div>
+          <div class="date-controls">
+            <label class="sr-only" for="workout-date">Data de l'entrenament</label>
+            <input id="workout-date" type="date" name="date" required>
+            <button type="button" class="button button-subtle" id="today">Avui</button>
+          </div>
+        </div>
+
+        <dl id="workout-summary" class="summary" hidden>
+          <div>
+            <dt id="exercise-label">Exercicis</dt>
+            <dd id="exercise-count">0</dd>
+          </div>
+          <div>
+            <dt id="set-label">Sèries</dt>
+            <dd id="set-count">0</dd>
+          </div>
+        </dl>
+
+        <p id="data-error" class="data-error" role="alert" hidden></p>
+
+        <section id="day-workout" class="day-workout" aria-labelledby="day-workout-heading" hidden>
+          <h2 id="day-workout-heading" tabindex="-1">Exercicis del dia</h2>
+          <div id="workout-list" class="workout-list"></div>
+          <form id="set-form" class="composer card" aria-labelledby="form-heading">
+            <h2 id="form-heading">Nova sèrie</h2>
+            <p id="composer-paused" class="composer-paused" hidden>Desa o cancel·la el formulari obert al grup.</p>
+            <p class="data-error form-error" role="alert" hidden></p>
+            <fieldset id="set-fields" disabled>
+              <div class="field">
+                <span class="field-label">Exercici</span>
+                <button type="button" class="button button-subtle exercise-picker-trigger" aria-haspopup="dialog">Tria un exercici</button>
+                <select id="exercise" name="exercise" hidden>
+                  <option value="">Tria un exercici</option>
+                </select>
+              </div>
+
+              <div class="metric-fields">
+                <div class="field" data-metric="weight">
+                  <label for="weight">Pes <span>(kg)</span></label>
+                  <input id="weight" type="number" name="weight" min="0" step="any" inputmode="decimal" required>
+                </div>
+                <div class="field" data-metric="reps">
+                  <label for="reps">Repeticions</label>
+                  <input id="reps" type="number" name="reps" min="1" step="1" inputmode="numeric" required>
+                </div>
+                <div class="duration-fields" data-metric="duration" hidden>
+                  <div class="field">
+                    <label for="minutes">Minuts</label>
+                    <input id="minutes" type="number" name="minutes" min="0" step="1" inputmode="numeric" placeholder="0" disabled>
+                  </div>
+                  <div class="field">
+                    <label for="seconds">Segons</label>
+                    <input id="seconds" type="number" name="seconds" min="0" step="any" inputmode="decimal" placeholder="0" disabled>
+                  </div>
+                </div>
+              </div>
+              <p class="suggestion" role="status" hidden>Valors de l’última sèrie</p>
+
+              <button type="submit" class="button button-primary">Afegeix sèrie</button>
+            </fieldset>
+          </form>
+          <p id="workout-status" class="sr-only" role="status"></p>
+        </section>
+      </section>
+
+      <section data-view="historial" aria-labelledby="history-heading" hidden>
+        <div class="page-heading">
+          <h1 id="history-heading" tabindex="-1">Historial</h1>
+          <a class="button button-subtle" id="history-calendar-link" href="#historial" hidden>Calendari</a>
+        </div>
+        <p id="history-load-error" class="data-error" role="alert" hidden></p>
+        <div id="monthly-history" class="history-layout" hidden>
+          <section class="card calendar" aria-labelledby="calendar-month">
+            <div class="calendar-header">
+              <button type="button" class="button button-subtle calendar-arrow" id="calendar-prev" aria-label="Mes anterior">‹</button>
+              <h2 id="calendar-month" aria-live="polite"></h2>
+              <button type="button" class="button button-subtle calendar-arrow" id="calendar-next" aria-label="Mes següent">›</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Dl</span><span>Dt</span><span>Dc</span><span>Dj</span><span>Dv</span><span>Ds</span><span>Dg</span>
+            </div>
+            <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+            <div class="calendar-footer">
+              <p class="calendar-legend"><span aria-hidden="true"></span> Amb sèries</p>
+              <button type="button" class="button button-subtle" id="calendar-today">Avui</button>
+            </div>
+          </section>
+          <section class="catalog-stack history-day" aria-labelledby="history-day-heading">
+            <h2 id="history-day-heading"></h2>
+            <dl id="history-summary" class="summary">
+              <div><dt>Exercicis</dt><dd>0</dd></div>
+              <div><dt>Sèries</dt><dd>0</dd></div>
+            </dl>
+            <p id="history-day-empty" class="card" hidden>Encara no hi ha sèries registrades en aquest dia.</p>
+            <a class="button button-primary" id="history-open-workout" href="#entrena">Registra entrenament</a>
+            <div id="history-day-sets" class="workout-list"></div>
+          </section>
+        </div>
+        <section id="exercise-history" class="catalog-stack" aria-labelledby="history-exercise-name" hidden>
+          <h2 id="history-exercise-name"></h2>
+          <p id="history-no-sets" class="card" hidden>Encara no hi ha sèries d’aquest exercici.</p>
+          <div id="exercise-history-list" class="catalog-stack"></div>
+        </section>
+      </section>
+
+      <section data-view="exercicis" aria-labelledby="exercises-heading" hidden>
+        <div class="page-heading catalog-heading">
+          <h1 id="exercises-heading" tabindex="-1">Exercicis</h1>
+          <button type="button" class="button button-primary" id="new-exercise" disabled>+ Nou exercici</button>
+        </div>
+        <p id="catalog-load-error" class="data-error" role="alert" hidden></p>
+        <div id="catalog-content" class="catalog-stack" hidden>
+          <div id="exercise-editor-slot" hidden>
+            <form id="exercise-editor" class="card catalog-editor" aria-labelledby="exercise-editor-heading" hidden>
+              <h2 id="exercise-editor-heading">Nou exercici</h2>
+              <p class="data-error form-error" role="alert" hidden></p>
+              <div class="field">
+                <label for="exercise-name">Nom</label>
+                <input id="exercise-name" name="exerciseName" required>
+              </div>
+              <div class="catalog-fields">
+                <div class="field">
+                  <label for="exercise-category">Categoria</label>
+                  <select id="exercise-category" name="category" required>
+                    <option value="">Tria una categoria</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="exercise-type">Tipus de registre</label>
+                  <select id="exercise-type" name="recordType" required aria-describedby="type-locked">
+                    <option value="weight-reps">Pes + repeticions</option>
+                    <option value="reps">Només repeticions</option>
+                    <option value="duration">Durada</option>
+                  </select>
+                </div>
+              </div>
+              <p id="type-locked" class="catalog-meta" hidden>El tipus es manté perquè l’exercici ja té sèries registrades.</p>
+              <button type="button" class="button button-subtle" id="create-category-from-exercise">+ Crea categoria</button>
+              <div class="form-actions">
+                <button type="submit" class="button button-primary">Desa l’exercici</button>
+                <button type="button" class="button button-subtle" id="cancel-exercise">Cancel·la</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="catalog-searchbar">
+            <div class="field">
+              <label for="catalog-search" class="sr-only">Cerca exercicis per nom</label>
+              <input id="catalog-search" type="search" placeholder="Cerca per nom" autocomplete="off">
+            </div>
+            <button type="button" class="button button-subtle catalog-filter-button" id="catalog-filter-toggle"
+              aria-controls="catalog-status-filter" aria-expanded="false" aria-label="Filtres addicionals">
+              <span class="filter-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="filter-indicator" aria-hidden="true" hidden></span>
+            </button>
+          </div>
+          <fieldset id="catalog-status-filter" class="card catalog-status-filter" hidden>
+            <legend>Estat dels exercicis</legend>
+            <label><input type="radio" name="catalog-state" value="active" checked> Actius</label>
+            <label><input type="radio" name="catalog-state" value="archived"> Arxivats</label>
+            <label><input type="radio" name="catalog-state" value="all"> Actius i arxivats</label>
+          </fieldset>
+
+          <section aria-labelledby="catalog-categories-heading">
+            <div class="category-heading">
+              <h2 id="catalog-categories-heading">Categories</h2>
+              <button type="button" class="button button-text" id="manage-categories" aria-haspopup="dialog">Gestiona</button>
+            </div>
+            <div id="catalog-category-chips" class="category-chips" role="group" aria-labelledby="catalog-categories-heading"></div>
+          </section>
+
+          <p id="catalog-error" class="data-error" role="alert" hidden></p>
+          <p id="catalog-empty" class="card" hidden></p>
+          <ul id="catalog-list" class="catalog-list"></ul>
+          <p id="catalog-status" class="sr-only" role="status"></p>
+        </div>
+      </section>
+
+      <section data-view="progres" aria-labelledby="progress-heading" hidden>
+        <div class="page-heading"><h1 id="progress-heading" tabindex="-1">Progrés</h1></div>
+        <p id="progress-load-error" class="data-error" role="alert" hidden></p>
+        <div id="progress-content" class="progress-stack" hidden>
+          <section class="card progress-panel" aria-labelledby="activity-heading">
+            <header class="progress-header">
+              <h2 id="activity-heading">Activitat general</h2>
+              <label class="sr-only" for="activity-period">Període d’activitat general</label>
+              <select id="activity-period">
+                <option value="30">Últims 30 dies</option>
+                <option value="90">Últims 90 dies</option>
+                <option value="all">Tot l’historial</option>
+              </select>
+            </header>
+            <dl class="progress-totals">
+              <div><dt>Dies entrenats</dt><dd id="activity-days">0</dd></div>
+              <div><dt>Sèries totals</dt><dd id="activity-sets">0</dd></div>
+              <div><dt>Exercicis diferents</dt><dd id="activity-exercises">0</dd></div>
+              <div><dt>Dies per setmana de mitjana</dt><dd id="activity-average">0</dd></div>
+            </dl>
+            <p class="progress-empty" id="activity-empty" hidden>Encara no hi ha entrenaments en aquest període.</p>
+            <figure class="progress-chart" id="activity-chart" hidden>
+              <figcaption class="progress-chart-title" id="activity-chart-caption">Dies entrenats per setmana</figcaption>
+              <div class="activity-bars" id="activity-bars" role="group" aria-labelledby="activity-chart-caption"></div>
+              <div class="progress-axis" id="activity-dates" aria-hidden="true"></div>
+              <output class="progress-chart-reading" id="activity-value" aria-live="polite"></output>
+            </figure>
+          </section>
+
+          <section class="card progress-panel" aria-labelledby="progress-exercise-heading">
+            <h2 id="progress-exercise-heading">Evolució per exercici</h2>
+            <button type="button" class="button button-subtle exercise-picker-trigger" aria-haspopup="dialog" id="progress-exercise">Tria un exercici</button>
+            <p class="progress-empty" id="progress-exercise-empty" hidden>Registra una sèrie per veure l’evolució d’un exercici.</p>
+            <div class="progress-stack" id="exercise-progress" hidden>
+              <dl class="progress-totals progress-lifetime">
+                <div><dt>Última sessió registrada</dt><dd id="progress-latest"></dd><dd class="progress-caption" id="progress-latest-date"></dd></div>
+                <div><dt>Millor marca històrica</dt><dd id="progress-best"></dd><dd class="progress-caption" id="progress-best-date"></dd></div>
+              </dl>
+              <div class="progress-toolbar">
+                <div class="progress-metrics" id="progress-metrics" role="group" aria-label="Mètrica del gràfic"></div>
+                <label class="sr-only" for="exercise-period">Període del gràfic de l’exercici</label>
+                <select id="exercise-period">
+                  <option value="30">Últims 30 dies</option>
+                  <option value="90">Últims 90 dies</option>
+                  <option value="all">Tot l’historial</option>
+                </select>
+              </div>
+              <p class="progress-empty" id="progress-trend-empty" hidden>Encara no hi ha registres d’aquest tipus en el període.</p>
+              <figure class="progress-chart" id="progress-trend" hidden>
+                <figcaption class="progress-chart-title" id="progress-trend-caption"></figcaption>
+                <canvas id="progress-trend-canvas" tabindex="0" role="slider" aria-label="Consulta els punts del gràfic"></canvas>
+                <div class="progress-axis" id="progress-trend-dates" aria-hidden="true"></div>
+                <output class="progress-chart-reading" id="progress-trend-value" aria-live="polite"></output>
+              </figure>
+              <details class="progress-details" id="progress-details">
+                <summary>Més estadístiques</summary>
+                <dl class="progress-totals" id="progress-extra"></dl>
+              </details>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegació principal">
+      <div class="nav-links">
+        <a href="#entrena" aria-current="page"><span class="nav-icon icon-train" aria-hidden="true"><i></i></span>Entrena</a>
+        <a href="#historial"><span class="nav-icon icon-calendar" aria-hidden="true"></span>Historial</a>
+        <a href="#exercicis"><span class="nav-icon icon-list" aria-hidden="true"></span>Exercicis</a>
+        <a href="#progres"><span class="nav-icon icon-progress" aria-hidden="true"><i></i></span>Progrés</a>
+      </div>
+    </nav>
+
+    <template id="exercise-card">
+      <article class="exercise-card card">
+        <header class="exercise-header">
+          <h3></h3>
+          <p class="exercise-set-count"></p>
+        </header>
+        <ol class="set-list"></ol>
+        <p class="data-error exercise-error" role="alert" hidden></p>
+        <footer class="exercise-footer">
+          <button type="button" class="button button-add-set" aria-expanded="false">+ Nova sèrie</button>
+        </footer>
+      </article>
+    </template>
+
+    <template id="set-row">
+      <li class="set-entry">
+        <div class="set-row">
+          <div class="set-details">
+            <span class="set-number" aria-hidden="true"></span>
+            <p>
+              <span class="set-values"></span>
+              <small class="set-name" hidden></small>
+            </p>
+          </div>
+          <div class="set-actions">
+            <button type="button" class="button button-text edit-set" aria-expanded="false">Edita</button>
+            <button type="button" class="button button-text delete-set">Elimina</button>
+          </div>
+        </div>
+      </li>
+    </template>
+
+    <template id="inline-set-template">
+      <form class="inline-set" aria-labelledby="inline-heading">
+        <h4 id="inline-heading"></h4>
+        <p class="data-error form-error" role="alert" hidden></p>
+        <div class="field inline-exercise">
+          <span class="field-label">Exercici</span>
+          <button type="button" class="button button-subtle exercise-picker-trigger" aria-haspopup="dialog">Tria un exercici</button>
+          <select id="inline-exercise" name="exercise" hidden>
             <option value="">Tria un exercici</option>
-            <option value="lat-raise">Elevacions Laterals</option>
-            <option value="bench-press">Press de banca</option>
-            <option value="deadlift">Pes mort</option>
-        </select>
-        <!-- Weight: zero or more, in 0.5 kg steps. -->
-        <label for="weight">Pes (kg)</label>
-        <input type="number" id="weight" name="weight" min="0" step="0.5" required>
-        <!-- Reps: whole numbers, at least one. -->
-        <label for="reps">Repeticions</label>
-        <input type="number" id="reps" name="reps" min="1" step="1" required>
-        <!-- Trigger form submission. -->
-        <button type="submit">Afegeix sèrie</button>
-        <button type="button" id="cancel-edit" hidden>Cancel·la l'edició</button>
-    </form>
+          </select>
+        </div>
+        <div class="metric-fields">
+          <div class="field" data-metric="weight">
+            <label for="inline-weight">Pes <span>(kg)</span></label>
+            <input id="inline-weight" type="number" name="weight" min="0" step="any" inputmode="decimal" required>
+          </div>
+          <div class="field" data-metric="reps">
+            <label for="inline-reps">Repeticions</label>
+            <input id="inline-reps" type="number" name="reps" min="1" step="1" inputmode="numeric" required>
+          </div>
+          <div class="duration-fields" data-metric="duration" hidden>
+            <div class="field">
+              <label for="inline-minutes">Minuts</label>
+              <input id="inline-minutes" type="number" name="minutes" min="0" step="1" inputmode="numeric" placeholder="0" disabled>
+            </div>
+            <div class="field">
+              <label for="inline-seconds">Segons</label>
+              <input id="inline-seconds" type="number" name="seconds" min="0" step="any" inputmode="decimal" placeholder="0" disabled>
+            </div>
+          </div>
+        </div>
+        <p class="suggestion" role="status" hidden>Valors de l’última sèrie</p>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">Desa</button>
+          <button type="button" class="button button-subtle cancel-inline">Cancel·la</button>
+        </div>
+      </form>
+    </template>
 
-    <!-- Sets for the selected date. -->
-    <section>
-        <h2>Sèries del dia</h2>
-        <ul id="workout-list"></ul>
-    </section>
+    <template id="catalog-row">
+      <li class="catalog-item">
+        <div class="catalog-entry">
+          <div class="catalog-entry-details">
+            <h3 class="catalog-entry-name"></h3>
+            <p class="catalog-meta"></p>
+          </div>
+          <div class="catalog-actions">
+            <a class="button button-text catalog-history">Historial</a>
+            <button class="button button-text catalog-edit" type="button">Edita</button>
+            <button class="button button-subtle catalog-toggle" type="button"></button>
+          </div>
+        </div>
+      </li>
+    </template>
 
-    <!-- Load JavaScript after the page content. -->
+    <dialog id="category-manager" class="app-dialog" aria-labelledby="category-manager-heading">
+      <div class="dialog-heading">
+        <h2 id="category-manager-heading">Gestiona les categories</h2>
+        <button type="button" class="button button-text" id="close-category-manager">Tanca</button>
+      </div>
+      <div class="dialog-body catalog-stack">
+        <button type="button" class="button button-subtle" id="new-category">+ Nova categoria</button>
+        <form id="category-editor" class="catalog-editor" aria-labelledby="category-editor-heading" hidden>
+          <h3 id="category-editor-heading">Nova categoria</h3>
+          <p class="data-error form-error" role="alert" hidden></p>
+          <div class="field">
+            <label for="category-name">Nom de la categoria</label>
+            <input id="category-name" name="categoryName" required>
+          </div>
+          <fieldset class="category-icon-picker">
+            <legend>Icona</legend>
+            <div class="category-icon-options" id="category-icon-options"></div>
+          </fieldset>
+          <div class="form-actions">
+            <button type="submit" class="button button-primary">Desa la categoria</button>
+            <button type="button" class="button button-subtle" id="cancel-category">Cancel·la</button>
+          </div>
+        </form>
+        <div id="managed-categories" class="catalog-stack">
+          <p id="category-error" class="data-error" role="alert" hidden></p>
+          <p id="category-empty" class="catalog-meta" hidden>Encara no hi ha categories.</p>
+          <ul id="category-list" class="catalog-list"></ul>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="exercise-picker" class="app-dialog" aria-labelledby="exercise-picker-heading">
+      <div class="dialog-heading">
+        <h2 id="exercise-picker-heading">Tria un exercici</h2>
+        <button type="button" class="button button-text" id="close-exercise-picker">Tanca</button>
+      </div>
+      <div class="picker-filters catalog-stack">
+        <div class="field">
+          <label for="picker-search" class="sr-only">Cerca exercicis per nom</label>
+          <input id="picker-search" type="search" placeholder="Cerca per nom" autocomplete="off" autofocus>
+        </div>
+        <div id="picker-category-chips" class="category-chips" role="group" aria-label="Categories"></div>
+      </div>
+      <div class="dialog-body picker-results">
+        <p id="picker-empty" class="catalog-meta" hidden>No hi ha exercicis que coincideixin amb la cerca i la categoria.</p>
+        <ul id="picker-list" class="catalog-list"></ul>
+      </div>
+    </dialog>
+
+    <dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-heading">
+      <div class="dialog-heading">
+        <h1 id="settings-heading">Configuració</h1>
+        <button type="button" class="button button-text" id="close-settings">Torna</button>
+      </div>
+      <div class="dialog-body settings-stack">
+        <section class="card settings-stack" aria-labelledby="settings-data-heading">
+          <h2 id="settings-data-heading">Dades del navegador</h2>
+          <dl class="progress-totals" id="settings-counts">
+            <div><dt>Dies entrenats</dt><dd data-count="days">—</dd></div>
+            <div><dt>Sèries registrades</dt><dd data-count="sets">—</dd></div>
+            <div><dt>Exercicis</dt><dd data-count="exercises">—</dd></div>
+            <div><dt>Categories</dt><dd data-count="categories">—</dd></div>
+          </dl>
+          <p>Les dades es desen localment en aquest navegador.</p>
+          <p>Versió <span id="settings-version"></span></p>
+        </section>
+
+        <section class="card settings-stack" aria-labelledby="backup-heading">
+          <h2 id="backup-heading">Còpia de seguretat</h2>
+          <button type="button" class="button button-primary" id="export-workout">Descarrega la còpia JSON</button>
+          <p id="last-export" hidden></p>
+          <div class="settings-stack" id="prior-recovery" hidden>
+            <p id="prior-recovery-date"></p>
+            <button type="button" class="button button-subtle" id="download-recovery">Descarrega la còpia prèvia</button>
+          </div>
+        </section>
+
+        <section class="card settings-stack" aria-labelledby="restore-heading">
+          <h2 id="restore-heading">Restaura una còpia</h2>
+          <div class="field">
+            <span class="field-label">Fitxer JSON de Gym Track</span>
+            <div class="settings-file-control">
+              <button type="button" class="button button-subtle" id="choose-import" aria-describedby="import-filename">Tria un fitxer</button>
+              <span id="import-filename">Cap fitxer seleccionat</span>
+            </div>
+            <input id="import-workout" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div id="import-preview" class="settings-stack" hidden>
+            <h3>Contingut de la còpia</h3>
+            <p id="backup-export-date"></p>
+            <dl class="progress-totals" id="import-counts">
+              <div><dt>Dies entrenats</dt><dd data-count="days"></dd></div>
+              <div><dt>Sèries registrades</dt><dd data-count="sets"></dd></div>
+              <div><dt>Exercicis</dt><dd data-count="exercises"></dd></div>
+              <div><dt>Categories</dt><dd data-count="categories"></dd></div>
+            </dl>
+            <p class="restore-warning">Aquesta còpia substituirà totes les dades actuals. Abans de restaurar-la, l’aplicació desarà i verificarà una còpia recuperable.</p>
+            <button type="button" class="button button-subtle" id="download-before-restore">Descarrega les dades actuals</button>
+            <label class="restore-acknowledgement">
+              <input id="restore-acknowledgement" type="checkbox">
+              Confirmo que vull substituir les dades actuals.
+            </label>
+            <div class="form-actions">
+              <button type="button" class="button button-primary" id="confirm-restore" disabled>Restaura la còpia</button>
+              <button type="button" class="button button-subtle" id="cancel-restore">Cancel·la</button>
+            </div>
+          </div>
+        </section>
+        <p id="settings-error" class="data-error" role="alert" hidden></p>
+        <p id="settings-status" class="settings-status" role="status" hidden></p>
+      </div>
+    </dialog>
+
+    <script src="workout-storage.js"></script>
+    <script src="workout-backup.js"></script>
+    <script src="catalog.js"></script>
+    <script src="exercise-picker.js"></script>
+    <script src="history.js"></script>
+    <script src="workout-statistics.js"></script>
+    <script src="progress.js"></script>
+    <script src="settings.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
